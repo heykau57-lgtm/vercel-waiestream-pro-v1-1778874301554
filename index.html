@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#050814">
+<meta name="mobile-web-app-capable" content="yes">
+<title>WaieStream Pro V1</title>
+<script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050814;--surf:#0a1128;--card:#0d1535;--card2:#111c3e;
+  --bdr:#1a2a5e;--bdr2:#2a3d7a;
+  --pink:#ff4da6;--pink2:#e0358e;--pink3:#ff9dd6;
+  --cyan:#00d4ff;--cyan2:#00b8e6;--cyan3:#7ef7ff;
+  --blue:#4d7fff;--blue2:#2563eb;--blue3:#93c5fd;
+  --purple:#a855f7;
+  --grad:linear-gradient(135deg,#ff4da6,#4d7fff,#00d4ff);
+  --grad2:linear-gradient(135deg,#ff4da6,#a855f7,#00d4ff);
+  --txt:#e8f4ff;--txt2:#8ba8d4;--txt3:#4a6898;
+  --gold:#fcd34d;--red:#f87171;--green:#4ade80;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden;min-height:100vh}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+input,textarea{font-family:inherit}
+img{display:block;object-fit:cover}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px}
+
+/* Animated BG */
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 10% 20%,rgba(255,77,166,.06) 0%,transparent 50%),radial-gradient(ellipse at 90% 80%,rgba(0,212,255,.05) 0%,transparent 50%),radial-gradient(ellipse at 50% 50%,rgba(77,127,255,.04) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+/* PAGES */
+.pg{display:none!important}.pg.on{display:block!important}
+#pgAuth.on{display:flex!important;min-height:100vh;align-items:center;justify-content:center}
+#pgPlayer.on{display:flex!important;flex-direction:column;position:fixed;inset:0;z-index:500;background:#000}
+#pgTiktok.on{display:flex!important;flex-direction:column;position:fixed;inset:0;z-index:100;background:var(--bg)}
+#pgChat.on{display:flex!important;flex-direction:column;position:fixed;inset:0;z-index:400;background:var(--bg)}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s}
+#loader.hide{opacity:0;pointer-events:none}
+.llogo{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:5px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lsub{font-size:11px;color:var(--txt3);letter-spacing:2px}
+.spin{width:28px;height:28px;border:3px solid var(--bdr2);border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* AUTH */
+#pgAuth{padding:20px;background:var(--bg)}
+.acard{width:100%;max-width:370px;background:rgba(10,17,40,.95);border:1px solid var(--bdr2);border-radius:20px;padding:30px 26px;backdrop-filter:blur(24px);box-shadow:0 0 60px rgba(255,77,166,.08),0 0 60px rgba(0,212,255,.06)}
+.alogo{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:2px}
+.asub{text-align:center;color:var(--txt3);font-size:11px;letter-spacing:1px;margin-bottom:20px}
+.atabs{display:flex;background:var(--surf);border-radius:9px;padding:3px;margin-bottom:16px}
+.atab{flex:1;padding:8px;border-radius:7px;color:var(--txt3);font-size:13px;font-weight:600;transition:all .2s}
+.atab.on{background:var(--card2);color:var(--txt)}
+.fg{margin-bottom:11px}
+.fl{display:block;font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:5px}
+.fi{width:100%;background:var(--surf);border:1px solid var(--bdr);border-radius:9px;padding:10px 13px;color:var(--txt);font-size:14px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--cyan)}
+.fi::placeholder{color:var(--txt3)}
+.abtn{width:100%;padding:12px;margin-top:6px;background:var(--grad);border-radius:9px;color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 20px rgba(255,77,166,.25)}
+.abtn:active{transform:scale(.97)}
+.aerr{display:none;color:var(--red);font-size:12px;margin-top:8px;padding:7px 10px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:7px}
+.adiv{text-align:center;color:var(--txt3);font-size:11px;margin:12px 0;position:relative}
+.adiv::before,.adiv::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--bdr)}
+.adiv::before{left:0}.adiv::after{right:0}
+.gbtn{width:100%;padding:10px;border:1px solid var(--bdr2);border-radius:9px;color:var(--txt2);font-size:13px;font-weight:500}
+
+/* TOP NAV */
+.tnav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:54px;background:rgba(5,8,20,.97);border-bottom:1px solid var(--bdr)}
+.tlogo{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tnav-r{display:flex;align-items:center;gap:7px}
+.tbtn{background:var(--surf);border:1px solid var(--bdr);border-radius:8px;padding:6px 10px;color:var(--txt2);font-size:12px;position:relative}
+.notif-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--pink);border:1px solid var(--bg)}
+.nav-av{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;cursor:pointer;overflow:hidden;border:2px solid var(--cyan);flex-shrink:0}
+.nav-av img{width:100%;height:100%}
+
+/* HERO */
+.hero{position:relative;height:70vw;max-height:400px;min-height:240px;overflow:hidden}
+.hbg{position:absolute;inset:0;background-size:cover;background-position:center top;transition:background-image .6s}
+.hbg::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,rgba(5,8,20,.97) 20%,rgba(5,8,20,.4) 65%,transparent),linear-gradient(to top,rgba(5,8,20,1) 0%,rgba(5,8,20,.1) 55%,transparent)}
+.hc{position:absolute;bottom:0;left:0;right:0;padding:12px 14px 16px;z-index:1}
+.hbadges{display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap}
+.bdg{display:inline-flex;align-items:center;padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.bdg-p{background:rgba(255,77,166,.12);border:1px solid rgba(255,77,166,.3);color:var(--pink)}
+.bdg-c{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:var(--cyan)}
+.bdg-b{background:rgba(77,127,255,.1);border:1px solid rgba(77,127,255,.25);color:var(--blue3)}
+.htitle{font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,7vw,56px);line-height:.93;letter-spacing:1px;margin-bottom:6px;background:linear-gradient(135deg,#fff,var(--cyan3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hmeta{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.hstar{color:var(--gold);font-weight:700;font-size:12px}
+.hm{color:var(--txt3);font-size:11px}
+.htag{background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.15);padding:2px 7px;border-radius:4px;font-size:10px;color:var(--cyan3)}
+.hdesc{color:var(--txt2);font-size:12px;line-height:1.6;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hbtns{display:flex;gap:7px;flex-wrap:wrap}
+.btn-p{display:flex;align-items:center;gap:6px;background:var(--grad);color:#fff;font-weight:700;font-size:12px;padding:9px 18px;border-radius:8px;box-shadow:0 3px 14px rgba(255,77,166,.3)}
+.btn-s{display:flex;align-items:center;gap:6px;background:rgba(0,212,255,.07);color:var(--txt);font-size:12px;font-weight:500;padding:9px 14px;border:1px solid rgba(0,212,255,.2);border-radius:8px}
+.hdots{position:absolute;bottom:14px;right:14px;z-index:2;display:flex;gap:4px}
+.hdot{width:5px;height:5px;border-radius:50%;background:var(--txt3);cursor:pointer;transition:all .3s}
+.hdot.on{background:var(--cyan);width:14px;border-radius:2px}
+
+/* CONTENT */
+.content{padding:0 12px 20px;position:relative;z-index:1}
+.sec{margin-bottom:24px;padding-top:16px}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-ttl{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px}
+.sec-ttl .ac{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.see-all{color:var(--txt3);font-size:11px;padding:3px 6px}
+.grow{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-top:14px;scrollbar-width:none}
+.grow::-webkit-scrollbar{display:none}
+.gchip{flex:0 0 auto;padding:6px 13px;border:1px solid var(--bdr);border-radius:7px;color:var(--txt3);font-size:11px;font-weight:500;background:var(--surf);white-space:nowrap}
+.gchip.on,.gchip:hover{background:rgba(0,212,255,.08);border-color:var(--cyan);color:var(--cyan)}
+
+/* CARDS */
+.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.mc{flex:0 0 auto;width:120px;cursor:pointer}
+.mc:active{transform:scale(.96)}
+@media(min-width:480px){.mc{width:140px}}
+.mc-thumb{width:100%;aspect-ratio:2/3;border-radius:10px;overflow:hidden;position:relative;box-shadow:0 4px 16px rgba(0,0,0,.5);background:var(--card)}
+.mc-thumb img{width:100%;height:100%}
+.mc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,8,20,.97) 0%,transparent 60%);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:8px;opacity:0;transition:opacity .2s;border-radius:10px}
+.mc:hover .mc-ov{opacity:1}
+.mc-play{width:34px;height:34px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;margin-bottom:4px}
+.mc-new{position:absolute;top:6px;left:6px;background:var(--pink);color:#fff;font-size:8px;font-weight:800;padding:2px 6px;border-radius:4px}
+.mc-info{margin-top:6px}
+.mc-title{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.mc-sub{font-size:9px;color:var(--txt3)}
+.skel{background:linear-gradient(90deg,var(--surf) 25%,var(--card2) 50%,var(--surf) 75%);background-size:200% 100%;animation:sk 1.4s infinite;border-radius:10px}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(5,8,20,.97);border-top:1px solid var(--bdr);display:none;padding:8px 0 max(10px,env(safe-area-inset-bottom))}
+.bnav-in{display:flex;justify-content:space-around}
+.bni{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:2px 10px}
+.bni-ic{font-size:18px;transition:transform .2s}
+.bni.on .bni-ic{transform:scale(1.1)}
+.bni-lb{font-size:9px;font-weight:600;color:var(--txt3)}
+.bni.on .bni-lb{color:var(--cyan)}
+
+/* MODAL */
+.mbg{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.9);backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center}
+.mbg.on{display:flex}
+.modal{background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.34,1.2,.64,1);position:relative}
+.mbg.on .modal{transform:translateY(0)}
+.mpill{width:32px;height:4px;background:var(--bdr2);border-radius:2px;margin:10px auto 0}
+.mclose{position:absolute;top:10px;right:10px;z-index:5;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(0,212,255,.2);color:var(--txt);font-size:14px;display:flex;align-items:center;justify-content:center}
+.mhero{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:18px 18px 0 0}
+.mhero-bg{width:100%;height:100%;background-size:cover;background-position:center;filter:brightness(.4)}
+.mhero-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.mplay{width:60px;height:60px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;box-shadow:0 0 36px rgba(255,77,166,.4)}
+.mbody{padding:16px}
+.m-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1.5px;margin-bottom:8px;background:linear-gradient(135deg,var(--txt),var(--cyan3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.m-meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.m-desc{color:var(--txt2);font-size:12px;line-height:1.68;margin-bottom:14px}
+.m-acts{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.m-btn{display:flex;align-items:center;gap:4px;background:var(--surf);border:1px solid var(--bdr);color:var(--txt2);font-size:12px;font-weight:500;padding:8px 11px;border-radius:8px}
+.m-btn.lk.on{border-color:var(--pink);color:var(--pink);background:rgba(255,77,166,.08)}
+.m-btn.sv.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,.06)}
+.watch-btn{display:flex;align-items:center;gap:4px;background:rgba(77,127,255,.1);border:1px solid rgba(77,127,255,.3);color:var(--blue3);font-size:12px;font-weight:600;padding:8px 11px;border-radius:8px}
+.gift-btn{display:flex;align-items:center;gap:4px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);color:var(--purple);font-size:12px;font-weight:600;padding:8px 11px;border-radius:8px}
+
+/* KOMEN */
+.komen-sec{margin-top:14px;border-top:1px solid var(--bdr);padding-top:12px}
+.komen-ttl{font-size:11px;font-weight:700;color:var(--txt3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.komen-input-row{display:flex;gap:7px;margin-bottom:12px;align-items:flex-start}
+.komen-av{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden}
+.komen-av img{width:100%;height:100%}
+.komen-input{flex:1;background:var(--surf);border:1px solid var(--bdr);border-radius:9px;padding:8px 11px;color:var(--txt);font-size:12px;outline:none;resize:none;min-height:36px;transition:border-color .2s}
+.komen-input:focus{border-color:var(--cyan)}
+.komen-input::placeholder{color:var(--txt3)}
+.komen-send{background:var(--grad);color:#fff;font-weight:700;font-size:11px;padding:8px 12px;border-radius:8px;flex-shrink:0}
+.komen-list{display:flex;flex-direction:column;gap:10px;max-height:280px;overflow-y:auto}
+.ki{display:flex;gap:8px}
+.ki-av{width:28px;height:28px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden}
+.ki-av img{width:100%;height:100%}
+.ki-body{flex:1;background:var(--surf);border-radius:9px;padding:8px 10px}
+.ki-hd{display:flex;align-items:center;gap:5px;margin-bottom:3px;flex-wrap:wrap}
+.ki-user{font-size:11px;font-weight:600;color:var(--cyan)}
+.ki-time{font-size:9px;color:var(--txt3)}
+.ki-text{font-size:11px;color:var(--txt2);line-height:1.5}
+.ki-del{font-size:10px;color:var(--red);margin-top:3px}
+.badge-owner{background:linear-gradient(135deg,var(--pink),var(--cyan));color:#000;font-size:8px;font-weight:800;padding:1px 5px;border-radius:3px}
+.badge-vvip{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px}
+.badge-vip{background:linear-gradient(135deg,var(--gold),#f59e0b);color:#000;font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px}
+.badge-premium{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#000;font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px}
+.komen-empty{color:var(--txt3);font-size:12px;text-align:center;padding:14px 0}
+
+/* WATCH ROOM */
+.room-overlay{position:fixed;inset:0;z-index:350;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:16px}
+.room-overlay.on{display:flex}
+.room-card{background:var(--card);border:1px solid var(--bdr2);border-radius:18px;padding:22px;width:100%;max-width:400px;max-height:85vh;overflow-y:auto}
+.room-ttl{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;margin-bottom:4px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.room-film{font-size:12px;color:var(--txt2);margin-bottom:16px}
+.room-members{margin-bottom:12px}
+.room-member{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bdr)}
+.room-av{width:28px;height:28px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.room-chat{background:var(--surf);border-radius:10px;padding:10px;height:130px;overflow-y:auto;margin-bottom:10px;font-size:11px}
+.room-msg{margin-bottom:5px;line-height:1.4}
+.room-msg-user{color:var(--cyan);font-weight:600;margin-right:4px}
+.room-input-row{display:flex;gap:7px;margin-bottom:10px}
+.room-input{flex:1;background:var(--surf);border:1px solid var(--bdr);border-radius:8px;padding:8px 11px;color:var(--txt);font-size:12px;outline:none}
+.room-send{background:var(--grad);color:#fff;font-weight:700;font-size:12px;padding:8px 14px;border-radius:8px}
+.room-watch-btn{width:100%;padding:12px;background:var(--grad);color:#fff;font-size:14px;font-weight:700;border-radius:9px;margin-top:6px}
+.room-close{width:100%;padding:10px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);color:var(--red);font-size:13px;border-radius:9px;margin-top:7px}
+
+/* TIKTOK SCROLL */
+#pgTiktok{background:var(--bg);overflow:hidden}
+.tiktok-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(5,8,20,.9);border-bottom:1px solid var(--bdr);flex-shrink:0;z-index:10}
+.tiktok-close{color:var(--txt2);font-size:22px;padding:4px}
+.tiktok-feed{flex:1;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+.tiktok-feed::-webkit-scrollbar{display:none}
+.tiktok-item{height:calc(100vh - 110px);scroll-snap-align:start;position:relative;overflow:hidden;flex-shrink:0}
+.tiktok-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.5) blur(8px)}
+.tiktok-poster{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);height:60%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.tiktok-poster img{width:100%;height:100%}
+.tiktok-info{position:absolute;bottom:0;left:0;right:0;padding:16px 60px 16px 16px;background:linear-gradient(to top,rgba(5,8,20,.95) 0%,transparent 100%)}
+.tiktok-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:4px;background:linear-gradient(135deg,#fff,var(--cyan3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tiktok-meta{font-size:11px;color:var(--txt2);margin-bottom:6px}
+.tiktok-desc{font-size:11px;color:var(--txt3);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tiktok-actions{position:absolute;right:12px;bottom:60px;display:flex;flex-direction:column;gap:16px;align-items:center}
+.tiktok-action-btn{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tiktok-action-ic{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid rgba(255,255,255,.15)}
+.tiktok-action-lbl{font-size:10px;color:rgba(255,255,255,.8);font-weight:600}
+.tiktok-watch-btn{position:absolute;bottom:16px;left:16px;right:60px;padding:11px;background:var(--grad);color:#fff;font-size:13px;font-weight:700;border-radius:10px;box-shadow:0 4px 20px rgba(255,77,166,.3)}
+
+/* PRIVATE CHAT */
+#pgChat{background:var(--bg)}
+.chat-hd{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(5,8,20,.97);border-bottom:1px solid var(--bdr);flex-shrink:0}
+.chat-back{color:var(--txt2);font-size:22px;padding:4px}
+.chat-user-av{width:32px;height:32px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden}
+.chat-user-av img{width:100%;height:100%}
+.chat-user-nm{font-size:14px;font-weight:600;flex:1}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{max-width:75%;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.5}
+.chat-msg.mine{background:var(--grad);color:#fff;align-self:flex-end;border-radius:12px 12px 3px 12px}
+.chat-msg.theirs{background:var(--surf);border:1px solid var(--bdr);color:var(--txt);align-self:flex-start;border-radius:12px 12px 12px 3px}
+.chat-msg-time{font-size:9px;opacity:.6;margin-top:3px;text-align:right}
+.chat-input-row{display:flex;gap:8px;padding:10px 14px;background:rgba(5,8,20,.97);border-top:1px solid var(--bdr);flex-shrink:0}
+.chat-input{flex:1;background:var(--surf);border:1px solid var(--bdr);border-radius:10px;padding:10px 14px;color:var(--txt);font-size:13px;outline:none}
+.chat-input:focus{border-color:var(--cyan)}
+.chat-send{background:var(--grad);color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px}
+
+/* GIFT OVERLAY */
+.gift-ov{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:20px}
+.gift-ov.on{display:flex}
+.gift-card{background:var(--card);border:1px solid var(--bdr2);border-radius:18px;padding:22px;width:100%;max-width:360px;text-align:center}
+.gift-ttl{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;margin-bottom:4px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.gift-to{color:var(--txt2);font-size:12px;margin-bottom:18px}
+.gift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.gift-item{background:var(--surf);border:2px solid var(--bdr);border-radius:10px;padding:10px 6px;cursor:pointer;transition:all .2s;text-align:center}
+.gift-item:hover,.gift-item.on{border-color:var(--pink);background:rgba(255,77,166,.08)}
+.gift-emoji{font-size:24px;margin-bottom:3px}
+.gift-nm{font-size:9px;color:var(--txt3)}
+.gift-send{width:100%;padding:12px;background:var(--grad);color:#fff;font-size:14px;font-weight:700;border-radius:9px;margin-top:4px}
+.gift-cancel{width:100%;padding:10px;background:var(--surf);border:1px solid var(--bdr);color:var(--txt2);font-size:13px;border-radius:9px;margin-top:7px}
+.gift-notif{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9997;background:var(--grad);color:#fff;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+.gift-notif.on{opacity:1}
+
+/* LIBRARY */
+#pgLib{min-height:100vh;padding:60px 14px 80px}
+.lib-hd{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:2px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lib-hd button{-webkit-text-fill-color:var(--red);font-size:12px;padding:4px 8px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:6px}
+.ltabs{display:flex;background:var(--surf);border-radius:9px;padding:3px;margin-bottom:18px}
+.ltab{flex:1;padding:8px;border-radius:7px;color:var(--txt3);font-size:12px;font-weight:600;transition:all .2s}
+.ltab.on{background:var(--card2);color:var(--txt)}
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+@media(min-width:480px){.lgrid{grid-template-columns:repeat(4,1fr)}}
+.lempty{color:var(--txt3);text-align:center;padding:50px 0;font-size:12px;grid-column:1/-1}
+.lib-wrap{position:relative}
+.lib-del{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:rgba(248,113,113,.7);display:flex;align-items:center;justify-content:center;font-size:10px;z-index:2;color:#fff}
+
+/* PROFILE */
+#pgProf{min-height:100vh;padding:60px 14px 80px}
+.prof-hd{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+.prof-av-wrap{position:relative;cursor:pointer}
+.prof-av{width:68px;height:68px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;border:3px solid var(--cyan);overflow:hidden}
+.prof-av img{width:100%;height:100%;object-fit:cover}
+.prof-av-edit{position:absolute;bottom:0;right:0;width:20px;height:20px;border-radius:50%;background:var(--cyan);display:flex;align-items:center;justify-content:center;font-size:10px;border:2px solid var(--bg);color:#000}
+.prof-nm{font-size:18px;font-weight:700;display:flex;align-items:center;gap:6px}
+.prof-em{font-size:11px;color:var(--txt3);margin-top:2px}
+.prof-role{display:inline-flex;gap:4px;font-size:10px;font-weight:700;padding:3px 9px;border-radius:5px;margin-top:5px;background:var(--grad);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.stat{background:var(--surf);border:1px solid var(--bdr);border-radius:9px;padding:12px;text-align:center}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:22px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-l{font-size:9px;color:var(--txt3);margin-top:2px}
+.gifts-recv{margin-bottom:16px}
+.gifts-recv-ttl{font-size:10px;font-weight:700;color:var(--txt3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.gifts-recv-row{display:flex;gap:7px;flex-wrap:wrap}
+.gift-recv-item{background:var(--surf);border:1px solid var(--bdr);border-radius:8px;padding:7px 10px;display:flex;align-items:center;gap:5px;font-size:13px}
+.gift-recv-count{font-size:9px;color:var(--txt3);background:var(--card2);padding:2px 5px;border-radius:3px}
+.pmi{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;background:var(--surf);border:1px solid var(--bdr);border-radius:9px;margin-bottom:6px;cursor:pointer;transition:border-color .2s}
+.pmi:hover{border-color:var(--cyan)}
+.pmi-l{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500}
+.btn-lo{width:100%;padding:11px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);color:var(--red);font-size:13px;font-weight:600;border-radius:9px;margin-top:12px}
+.guest-box{background:linear-gradient(135deg,rgba(255,77,166,.08),rgba(0,212,255,.06));border:1px solid rgba(0,212,255,.15);border-radius:14px;padding:16px;text-align:center;margin-bottom:18px}
+.guest-box h3{font-size:14px;font-weight:700;margin-bottom:5px}
+.guest-box p{color:var(--txt2);font-size:12px;margin-bottom:12px;line-height:1.6}
+.grb-row{display:flex;gap:8px;justify-content:center}
+.grb{padding:8px 18px;border-radius:8px;font-size:12px;font-weight:700}
+.grb-p{background:var(--grad);color:#fff}
+.grb-s{background:var(--surf);border:1px solid var(--bdr2);color:var(--txt2)}
+
+/* USER LIST (for chat) */
+.users-ov{position:fixed;inset:0;z-index:350;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);display:none;flex-direction:column;padding:0}
+.users-ov.on{display:flex}
+.users-hd{display:flex;align-items:center;gap:10px;padding:50px 14px 14px;border-bottom:1px solid var(--bdr)}
+.users-ttl{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;flex:1;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.users-close{color:var(--txt2);font-size:22px;padding:4px}
+.users-list{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.user-item{display:flex;align-items:center;gap:12px;background:var(--surf);border:1px solid var(--bdr);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .2s}
+.user-item:hover{border-color:var(--cyan)}
+.user-item-av{width:40px;height:40px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden}
+.user-item-av img{width:100%;height:100%}
+.user-item-info{flex:1}
+.user-item-nm{font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px}
+.user-item-em{font-size:10px;color:var(--txt3)}
+.chat-btn-mini{background:var(--grad);color:#fff;font-size:11px;font-weight:600;padding:6px 12px;border-radius:7px}
+
+/* EDIT PROFILE */
+.ep-ov{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.9);backdrop-filter:blur(14px);display:none;align-items:flex-end;justify-content:center}
+.ep-ov.on{display:flex}
+.ep-card{background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:480px;padding:22px;max-height:85vh;overflow-y:auto}
+.ep-ttl{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;margin-bottom:18px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ep-av-wrap{display:flex;justify-content:center;margin-bottom:14px}
+.ep-av{width:76px;height:76px;border-radius:50%;overflow:hidden;border:3px solid var(--cyan);background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;cursor:pointer}
+.ep-av img{width:100%;height:100%;object-fit:cover}
+.ep-hint{font-size:10px;color:var(--txt3);text-align:center;margin-bottom:12px}
+.ep-emoji-row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.ep-emoji{width:34px;height:34px;border-radius:50%;background:var(--surf);border:2px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
+.ep-emoji.on{border-color:var(--cyan);background:rgba(0,212,255,.08)}
+.ep-save{width:100%;padding:11px;background:var(--grad);border-radius:9px;color:#fff;font-size:14px;font-weight:700;margin-top:8px}
+.ep-cancel{width:100%;padding:10px;background:var(--surf);border:1px solid var(--bdr);border-radius:9px;color:var(--txt2);font-size:13px;margin-top:7px}
+
+/* NOTIF */
+.notif-ov{position:fixed;inset:0;z-index:350;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);display:none;flex-direction:column}
+.notif-ov.on{display:flex}
+.notif-hd{display:flex;align-items:center;gap:10px;padding:50px 14px 14px;border-bottom:1px solid var(--bdr)}
+.notif-ttl{font-family:'Bebas Neue',sans-serif;font-size:18px;flex:1;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.notif-list{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.notif-item{background:var(--surf);border:1px solid var(--bdr);border-radius:10px;padding:12px}
+.notif-item.unread{border-color:var(--cyan)}
+.notif-msg{font-size:13px;color:var(--txt);margin-bottom:3px}
+.notif-time{font-size:10px;color:var(--txt3)}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(14px);z-index:9998;background:var(--card2);border:1px solid rgba(0,212,255,.2);color:var(--txt);font-size:12px;font-weight:500;padding:8px 16px;border-radius:8px;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="loader"><div class="llogo">WaieStream Pro</div><div class="lsub">V1 · PREMIUM STREAMING</div><div class="spin"></div></div>
+
+<!-- AUTH -->
+<div id="pgAuth" class="pg on">
+  <div class="acard">
+    <div class="alogo">WaieStream Pro V1</div>
+    <div class="asub">🎬 Premium · Subtitle · Watch Party</div>
+    <div class="atabs">
+      <button class="atab on" id="tLi" onclick="aTab('li')">Log Masuk</button>
+      <button class="atab" id="tRe" onclick="aTab('re')">Daftar</button>
+    </div>
+    <div id="fLi">
+      <div class="fg"><label class="fl">Nama / E-mel</label><input class="fi" id="liU" type="text" placeholder="nama atau email" autocomplete="username"></div>
+      <div class="fg"><label class="fl">Kata Laluan</label><input class="fi" id="liP" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLi()"></div>
+      <div class="aerr" id="liErr"></div>
+      <button class="abtn" onclick="doLi()">Log Masuk</button>
+    </div>
+    <div id="fRe" style="display:none">
+      <div class="fg"><label class="fl">Nama</label><input class="fi" id="reN" type="text" placeholder="Nama anda"></div>
+      <div class="fg"><label class="fl">E-mel</label><input class="fi" id="reE" type="email" placeholder="email@contoh.com"></div>
+      <div class="fg"><label class="fl">Kata Laluan</label><input class="fi" id="reP" type="password" placeholder="Min 6 aksara" onkeydown="if(event.key==='Enter')doRe()"></div>
+      <div class="aerr" id="reErr"></div>
+      <button class="abtn" onclick="doRe()">Daftar Percuma</button>
+    </div>
+    <div class="adiv">atau</div>
+    <button class="gbtn" onclick="doGuest()">👁️ Tonton sebagai Tetamu</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="pgApp" class="pg">
+  <nav class="tnav">
+    <span class="tlogo">WaieStream Pro V1</span>
+    <div class="tnav-r">
+      <button class="tbtn" onclick="openTiktok()">📱 Scroll</button>
+      <button class="tbtn" onclick="openSrch()">🔍</button>
+      <button class="tbtn" id="notifBtn" onclick="openNotif()" style="position:relative">🔔<div class="notif-dot" id="notifDot" style="display:none"></div></button>
+      <div class="nav-av" id="navAv" onclick="goPage('prof')">W</div>
+    </div>
+  </nav>
+  <div class="hero">
+    <div class="hbg" id="hBg"></div>
+    <div class="hc">
+      <div class="hbadges"><span class="bdg bdg-p">🎬 Trending</span><span class="bdg bdg-c" id="hBadge">Popular</span></div>
+      <div class="htitle" id="hTitle">...</div>
+      <div class="hmeta"><span class="hstar" id="hRat">⭐ --</span><span class="hm" id="hYr">--</span><span class="hm" id="hTp">--</span></div>
+      <div id="hTags" style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap"></div>
+      <div class="hdesc" id="hDesc">Sila tunggu...</div>
+      <div class="hbtns">
+        <button class="btn-p" id="hPlay">▶ Tonton</button>
+        <button class="btn-s" id="hInfo">ℹ Lanjut</button>
+        <button class="btn-s" id="hLike">♡</button>
+      </div>
+    </div>
+    <div class="hdots" id="hDots"></div>
+  </div>
+  <div class="content">
+    <div class="grow" id="gRow"></div>
+    <div class="sec"><div class="sec-hd"><div class="sec-ttl">🔥 TRENDING <span class="ac">GLOBAL</span></div><button class="see-all" onclick="moreRow('trend')">Semua →</button></div><div class="row" id="rTrend"></div></div>
+    <div class="sec"><div class="sec-hd"><div class="sec-ttl">🎬 FILEM <span class="ac">POPULAR</span></div><button class="see-all" onclick="moreRow('pop')">Semua →</button></div><div class="row" id="rPop"></div></div>
+    <div class="sec"><div class="sec-hd"><div class="sec-ttl">🌸 ANIME <span class="ac">POPULAR</span></div><button class="see-all" onclick="moreRow('anime')">Semua →</button></div><div class="row" id="rAnime"></div></div>
+    <div class="sec"><div class="sec-hd"><div class="sec-ttl">📺 DRAMA <span class="ac">TERBAIK</span></div><button class="see-all" onclick="moreRow('tv')">Semua →</button></div><div class="row" id="rTV"></div></div>
+    <div class="sec"><div class="sec-hd"><div class="sec-ttl">🌏 FILEM <span class="ac">ASIA</span></div></div><div class="row" id="rAsia"></div></div>
+    <div class="sec"><div class="sec-hd"><div class="sec-ttl">⭐ RATING <span class="ac">TERTINGGI</span></div></div><div class="row" id="rTop"></div></div>
+  </div>
+</div>
+
+<!-- LIBRARY -->
+<div id="pgLib" class="pg">
+  <div class="lib-hd"><span>SENARAI SAYA</span><button onclick="clearLib()" style="-webkit-text-fill-color:var(--red)">🗑 Padam</button></div>
+  <div class="ltabs">
+    <button class="ltab on" id="ltH" onclick="lTab('h')">📜 Sejarah</button>
+    <button class="ltab" id="ltS" onclick="lTab('s')">🔖 Simpan</button>
+    <button class="ltab" id="ltL" onclick="lTab('l')">❤️ Suka</button>
+  </div>
+  <div class="lgrid" id="lGrid"></div>
+</div>
+
+<!-- PROFILE -->
+<div id="pgProf" class="pg">
+  <div class="guest-box" id="guestBox" style="display:none">
+    <h3>🎬 Selamat Datang, Tetamu!</h3>
+    <p>Daftar untuk komen, watch party, hadiah dan semua feature premium!</p>
+    <div class="grb-row">
+      <button class="grb grb-p" onclick="showAuth('re')">Daftar</button>
+      <button class="grb grb-s" onclick="showAuth('li')">Log Masuk</button>
+    </div>
+  </div>
+  <div class="prof-hd">
+    <div class="prof-av-wrap" onclick="openEP()">
+      <div class="prof-av" id="prAv">W</div>
+      <div class="prof-av-edit">✏️</div>
+    </div>
+    <div>
+      <div class="prof-nm" id="prNm">--<span id="prBadge" style="margin-left:5px"></span></div>
+      <div class="prof-em" id="prEm">--</div>
+      <div class="prof-role" id="prRole">User</div>
+    </div>
+  </div>
+  <div id="giftsRecv" style="margin-bottom:16px"></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="stW">0</div><div class="stat-l">Ditonton</div></div>
+    <div class="stat"><div class="stat-n" id="stL">0</div><div class="stat-l">Disukai</div></div>
+    <div class="stat"><div class="stat-n" id="stS">0</div><div class="stat-l">Disimpan</div></div>
+  </div>
+  <div class="pmi" onclick="goPage('lib');lTab('h')"><div class="pmi-l"><span>📜</span>Sejarah Tontonan</div><span style="color:var(--txt3)">›</span></div>
+  <div class="pmi" onclick="openUsers()"><div class="pmi-l"><span>💌</span>Chat Peribadi</div><span style="color:var(--txt3)">›</span></div>
+  <div class="pmi" onclick="openEP()"><div class="pmi-l"><span>🖼️</span>Edit Profil</div><span style="color:var(--txt3)">›</span></div>
+  <div class="pmi" id="adminBtn" style="display:none" onclick="window.open('owner.html','_blank')"><div class="pmi-l"><span>⚙️</span>Owner Panel</div><span style="color:var(--pink);font-size:11px">OWNER</span></div>
+  <button class="btn-lo" onclick="doLogout()">🚪 Log Keluar</button>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav" id="bnav">
+  <div class="bnav-in">
+    <div class="bni on" id="bApp" onclick="goPage('app')"><div class="bni-ic">🏠</div><div class="bni-lb">Utama</div></div>
+    <div class="bni" id="bTiktok" onclick="openTiktok()"><div class="bni-ic">📱</div><div class="bni-lb">Scroll</div></div>
+    <div class="bni" id="bSrch" onclick="openSrch()"><div class="bni-ic">🔍</div><div class="bni-lb">Cari</div></div>
+    <div class="bni" id="bLib" onclick="goPage('lib')"><div class="bni-ic">🔖</div><div class="bni-lb">Senarai</div></div>
+    <div class="bni" id="bProf" onclick="goPage('prof')"><div class="bni-ic">👤</div><div class="bni-lb">Profil</div></div>
+  </div>
+</nav>
+
+<!-- MODAL -->
+<div class="mbg" id="mbg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mpill"></div>
+    <button class="mclose" onclick="closeModal()">✕</button>
+    <div class="mhero">
+      <div class="mhero-bg" id="mBg"></div>
+      <div class="mhero-ov">
+        <button class="mplay" onclick="openPlayer()">▶</button>
+        <div style="color:rgba(255,255,255,.75);font-size:11px">Tonton sekarang</div>
+      </div>
+    </div>
+    <div class="mbody">
+      <div class="m-title" id="mTitle">--</div>
+      <div class="m-meta" id="mMeta"></div>
+      <div class="m-desc" id="mDesc">--</div>
+      <div class="m-acts">
+        <button class="m-btn lk" id="mLk" onclick="togLike()">♡ <span id="mLkN">0</span></button>
+        <button class="m-btn sv" id="mSv" onclick="togSave()">🔖 Simpan</button>
+        <button class="watch-btn" onclick="openRoom()">👥 Tonton Sama</button>
+        <button class="gift-btn" onclick="openGift()">🎁 Hadiah</button>
+        <button class="btn-p" style="flex:1;justify-content:center" onclick="openPlayer()">▶ Tonton</button>
+      </div>
+      <div class="cast-ttl" style="font-size:10px;font-weight:700;color:var(--txt3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">PELAKON</div>
+      <div class="cast-row" id="mCast" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none"></div>
+      <div class="komen-sec">
+        <div class="komen-ttl">💬 KOMEN (<span id="komenCount">0</span>)</div>
+        <div class="komen-input-row">
+          <div class="komen-av" id="komenAv">W</div>
+          <textarea class="komen-input" id="komenInput" placeholder="Tulis komen..." rows="1" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+          <button class="komen-send" onclick="sendKomen()">→</button>
+        </div>
+        <div class="komen-list" id="komenList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO PLAYER -->
+<div id="pgPlayer" class="pg">
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(0,0,0,.8);flex-shrink:0;z-index:10">
+    <button onclick="closePlayer()" style="width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,77,166,.2);color:white;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0">←</button>
+    <div style="font-size:13px;font-weight:600;color:white;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="pTitle">--</div>
+  </div>
+  <div class="pwrap" style="flex:1;position:relative;overflow:hidden;background:#000">
+    <iframe id="pFrame" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay;fullscreen;picture-in-picture;encrypted-media;gyroscope;accelerometer" style="position:absolute;inset:0;width:100%;height:100%;border:none"></iframe>
+    <div id="subOverlay" style="position:absolute;bottom:80px;left:0;right:0;z-index:8;text-align:center;pointer-events:none;display:none"><span id="subText" style="background:rgba(0,0,0,.8);color:#fff;font-size:14px;font-weight:500;padding:4px 14px;border-radius:5px;line-height:1.6;display:inline-block;max-width:92%"></span></div>
+    <div class="pload-ov" id="pLoad" style="position:absolute;inset:0;background:#050814;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5;transition:opacity .4s">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:3px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">WaieStream Pro</div>
+      <div class="spin"></div>
+      <div style="color:var(--txt2);font-size:11px" id="pLoadTxt">Memuatkan...</div>
+    </div>
+    <div id="pError" style="position:absolute;inset:0;background:#050814;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:6;padding:20px;text-align:center">
+      <div style="font-size:36px">😕</div>
+      <div style="color:var(--txt2);font-size:12px">Video tidak tersedia.<br>Cuba sumber lain.</div>
+      <button onclick="nextSrc()" style="background:var(--grad);color:#fff;font-weight:700;font-size:13px;padding:10px 24px;border-radius:9px">Cuba Sumber Lain</button>
+    </div>
+  </div>
+  <div style="padding:10px 14px 12px;background:rgba(0,0,0,.85);flex-shrink:0;z-index:10">
+    <div class="psrc-row" id="pSrcRow"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="font-size:10px;color:var(--txt3);flex:1">💬 Subtitle: tekan CC dalam player</div>
+      <button onclick="goFS()" style="background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:var(--cyan);font-size:11px;font-weight:600;padding:7px 12px;border-radius:7px">⛶ Penuh</button>
+    </div>
+  </div>
+</div>
+
+<!-- TIKTOK SCROLL -->
+<div id="pgTiktok" class="pg">
+  <div class="tiktok-hd">
+    <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">DISCOVER</span>
+    <div style="display:flex;gap:8px">
+      <button onclick="closeTiktok()" class="tiktok-close">✕</button>
+    </div>
+  </div>
+  <div class="tiktok-feed" id="tiktokFeed"></div>
+</div>
+
+<!-- WATCH ROOM -->
+<div class="room-overlay" id="roomOv">
+  <div class="room-card">
+    <div class="room-ttl">👥 TONTON SAMA-SAMA</div>
+    <div class="room-film" id="roomFilmName">--</div>
+    <div style="font-size:11px;font-weight:700;color:var(--txt3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Ahli Room</div>
+    <div class="room-members" id="roomMembers"></div>
+    <div class="room-chat" id="roomChat"></div>
+    <div class="room-input-row">
+      <input class="room-input" id="roomInput" placeholder="Chat..." onkeydown="if(event.key==='Enter')sendRoomChat()">
+      <button class="room-send" onclick="sendRoomChat()">→</button>
+    </div>
+    <button class="room-watch-btn" onclick="startRoomWatch()">▶ Mula Tonton</button>
+    <button class="room-close" onclick="leaveRoom()">Keluar Room</button>
+  </div>
+</div>
+
+<!-- GIFT -->
+<div class="gift-ov" id="giftOv">
+  <div class="gift-card">
+    <div class="gift-ttl">🎁 HANTAR HADIAH</div>
+    <div class="gift-to" id="giftTo">kepada semua</div>
+    <div class="gift-grid" id="giftGrid"></div>
+    <button class="gift-send" onclick="sendGift()">🎁 Hantar Hadiah</button>
+    <button class="gift-cancel" onclick="closeGift()">Batal</button>
+  </div>
+</div>
+<div class="gift-notif" id="giftNotif"></div>
+
+<!-- PRIVATE CHAT -->
+<div id="pgChat" class="pg">
+  <div class="chat-hd">
+    <button class="chat-back" onclick="closeChat()">←</button>
+    <div class="chat-user-av" id="chatUserAv">?</div>
+    <div class="chat-user-nm" id="chatUserNm">--</div>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" placeholder="Tulis mesej..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()">→</button>
+  </div>
+</div>
+
+<!-- USERS LIST (for chat) -->
+<div class="users-ov" id="usersOv">
+  <div class="users-hd">
+    <span class="users-ttl">💌 CHAT PERIBADI</span>
+    <button class="users-close" onclick="closeUsers()">✕</button>
+  </div>
+  <div style="padding:10px 14px 0">
+    <input class="fi" id="usersSearch" type="text" placeholder="Cari pengguna..." oninput="renderUsers(this.value)">
+  </div>
+  <div class="users-list" id="usersList"></div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="notif-ov" id="notifOv">
+  <div class="notif-hd">
+    <span class="notif-ttl">🔔 NOTIFIKASI</span>
+    <button onclick="closeNotif()" style="color:var(--txt2);font-size:22px;padding:4px">✕</button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+
+<!-- SEARCH -->
+<div style="position:fixed;inset:0;z-index:300;background:rgba(5,8,20,.98);display:none;flex-direction:column;padding:0" id="sovl">
+  <div style="display:flex;align-items:center;gap:10px;padding:50px 14px 0">
+    <div style="flex:1;display:flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--bdr2);border-radius:12px;padding:11px 13px">
+      <span style="font-size:15px;color:var(--txt3)">🔍</span>
+      <input type="text" id="sIn" placeholder="Cari filem, drama, anime..." oninput="doSrch(this.value)" autocomplete="off" style="flex:1;background:none;border:none;outline:none;color:var(--txt);font-size:14px">
+    </div>
+    <button onclick="closeSrch()" style="color:var(--txt2);font-size:14px;font-weight:600;padding:8px;background:var(--surf);border:1px solid var(--bdr);border-radius:8px;flex-shrink:0">Tutup</button>
+  </div>
+  <div style="font-size:10px;font-weight:700;color:var(--txt3);letter-spacing:1px;text-transform:uppercase;padding:12px 14px 8px" id="sLabel">Popular sekarang</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;overflow-y:auto;flex:1;padding:0 14px 20px" id="sGrid"></div>
+</div>
+
+<!-- EDIT PROFILE -->
+<div class="ep-ov" id="epOv">
+  <div class="ep-card">
+    <div class="ep-ttl">EDIT PROFIL</div>
+    <div class="ep-av-wrap"><div class="ep-av" id="epAvPrev" onclick="document.getElementById('epImg').click()">W</div></div>
+    <div class="ep-hint">Tekan untuk pilih gambar dari galeri</div>
+    <input type="file" id="epImg" accept="image/*" style="display:none" onchange="handleAvUpload(this)">
+    <div style="text-align:center;font-size:11px;color:var(--txt3);margin-bottom:8px">Atau pilih emoji:</div>
+    <div class="ep-emoji-row" id="epEmojiRow"></div>
+    <div class="fg" style="margin-top:12px"><label class="fl">Nama Paparan</label><input class="fi" id="epName" type="text"></div>
+    <div class="fg" id="epPassFg"><label class="fl">Kata Laluan Baru</label><input class="fi" id="epPass" type="password" placeholder="Kosong = tak tukar"></div>
+    <button class="ep-save" onclick="saveEP()">💾 Simpan</button>
+    <button class="ep-cancel" onclick="closeEP()">Batal</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════
+// CONFIG
+// ════════════════════
+const SRV = 'http://serverwaievvip.antirusuhvvip.web.id:3004';
+const AK = 'c3ed3120959a25aaf6ea83a9ea4efec8';
+const OSKEY = '7QRiCzFftTIuPfEG4LNe0SjXAqjTOHiT';
+const B = 'https://api.themoviedb.org/3';
+const I = 'https://image.tmdb.org/t/p';
+const GN = {28:'Aksi',12:'Pengembaraan',16:'Animasi',35:'Komedi',80:'Jenayah',18:'Drama',10751:'Keluarga',14:'Fantasi',27:'Seram',9648:'Misteri',10749:'Romantis',878:'Sci-Fi',53:'Thriller'};
+const EMOJIS = ['🎬','⚡','🔥','💎','👑','🌟','🎭','🦁','🐉','🌊','🎮','🏆','🎵','🌙','💫'];
+const GIFTS = [
+  {id:'rose',e:'🌹',n:'Rose'},{id:'star',e:'⭐',n:'Star'},
+  {id:'diamond',e:'💎',n:'Diamond'},{id:'crown',e:'👑',n:'Crown'},
+  {id:'fire',e:'🔥',n:'Fire'},{id:'heart',e:'❤️',n:'Heart'},
+  {id:'rocket',e:'🚀',n:'Rocket'},{id:'trophy',e:'🏆',n:'Trophy'},
+];
+
+function getSrcs(id,tv){
+  const t=tv?'tv':'movie';
+  return [
+    {n:'Sumber 1',u:`https://vidsrc.xyz/embed/${t}/${id}`},
+    {n:'Sumber 2',u:`https://vidsrc.net/embed/${t}?tmdb=${id}`},
+    {n:'Sumber 3',u:`https://www.2embed.cc/embed/${id}`},
+    {n:'Sumber 4',u:`https://moviesapi.club/${t}/${id}`},
+    {n:'Sumber 5',u:`https://vidsrc.me/embed/${t}?tmdb=${id}`},
+  ];
+}
+
+// ════════════════════
+// SOCKET.IO
+// ════════════════════
+let socket = null;
+function connectSocket(){
+  try{
+    socket = io(SRV, { transports:['websocket','polling'] });
+    socket.on('connect', ()=>console.log('Socket connected'));
+    socket.on('new_comment', ({filmId,comment})=>{
+      if(curFilm&&String(curFilm.id)===String(filmId)){
+        appendKomen(comment);
+        const cnt=document.getElementById('komenCount');
+        if(cnt)cnt.textContent=parseInt(cnt.textContent||0)+1;
+      }
+    });
+    socket.on('room_update', (room)=>{ currentRoom=room; renderRoom(); });
+    socket.on('room_chat', (msg)=>appendRoomChat(msg));
+    socket.on('new_gift', ({to,from,gift})=>{
+      if(U&&to===U.email) showGiftNotif('🎁 '+from+' hantar '+gift.e+'!');
+      checkNotif();
+    });
+    socket.on('private_msg', ({from,to,msg})=>{
+      if(U&&(to===U.email||from===U.email)){
+        if(chatTarget&&(from===chatTarget.email||to===chatTarget.email)) appendChatMsg(msg);
+        if(to===U.email) checkNotif();
+      }
+    });
+  }catch(e){ console.log('Socket error:', e); }
+}
+
+// ════════════════════
+// API
+// ════════════════════
+async function srvGet(path){
+  try{ const r=await fetch(SRV+path); return await r.json(); }
+  catch(e){ return null; }
+}
+async function srvPost(path,data){
+  try{
+    const r=await fetch(SRV+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    return await r.json();
+  }catch(e){ return null; }
+}
+async function srvDel(path,data){
+  try{
+    const r=await fetch(SRV+path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    return await r.json();
+  }catch(e){ return null; }
+}
+async function tmdb(path,params=''){
+  try{ const r=await fetch(`${B}${path}?api_key=${AK}&language=en-US${params}`); return await r.json(); }
+  catch(e){ return null; }
+}
+
+// ════════════════════
+// STATE
+// ════════════════════
+let U=null, liked=new Set(), saved=new Set(), hist=[];
+let curFilm=null, heroFs=[], heroI=0, heroT=null;
+let lMode='h', curSrc=0, prevPage='app';
+let currentRoom=null, currentRoomId=null;
+let chatTarget=null, allUsers=[];
+let selectedGift=null;
+let subLines=[], subTimer=null, vidStartTime=null;
+let tiktokFilms=[], tiktokPage=1;
+
+// ════════════════════
+// AUTH
+// ════════════════════
+function aTab(t){
+  document.getElementById('fLi').style.display=t==='li'?'block':'none';
+  document.getElementById('fRe').style.display=t==='re'?'block':'none';
+  document.getElementById('tLi').classList.toggle('on',t==='li');
+  document.getElementById('tRe').classList.toggle('on',t==='re');
+  ['liErr','reErr'].forEach(id=>document.getElementById(id).style.display='none');
+}
+
+async function doLi(){
+  const ident=document.getElementById('liU').value.trim();
+  const pass=document.getElementById('liP').value;
+  if(!ident||!pass){setErr('liErr','Sila isi semua maklumat.');return;}
+  const res=await srvPost('/api/login',{ident,pass});
+  if(!res||res.error){setErr('liErr',res?.error||'Ralat sambungan server.');return;}
+  loginOk(res.user);
+}
+
+async function doRe(){
+  const name=document.getElementById('reN').value.trim();
+  const email=document.getElementById('reE').value.trim();
+  const pass=document.getElementById('reP').value;
+  if(!name||!email||!pass){setErr('reErr','Sila isi semua maklumat.');return;}
+  if(pass.length<6){setErr('reErr','Kata laluan minimum 6 aksara.');return;}
+  const res=await srvPost('/api/register',{name,email,pass});
+  if(!res||res.error){setErr('reErr',res?.error||'Ralat sambungan server.');return;}
+  loginOk(res.user);
+}
+
+function doGuest(){
+  loginOk({name:'Tetamu',email:'guest@ws',role:'guest',guest:true,avatar:'👁️'});
+}
+
+function loginOk(u){
+  U=u;
+  // Load local data
+  const k=u.email;
+  liked=new Set(JSON.parse(localStorage.getItem('wp_lk_'+k)||'[]'));
+  saved=new Set(JSON.parse(localStorage.getItem('wp_sv_'+k)||'[]'));
+  hist=JSON.parse(localStorage.getItem('wp_hs_'+k)||'[]');
+  // Save session
+  if(!u.guest){
+    localStorage.setItem('wp_se',u.email);
+    localStorage.setItem('wp_sp',JSON.stringify({e:u.email,pass:document.getElementById('liP')?.value||'',t:Date.now()}));
+  }
+  connectSocket();
+  refreshUI();
+  document.getElementById('bnav').style.display='block';
+  document.getElementById('pgAuth').classList.remove('on');
+  document.getElementById('pgApp').classList.add('on');
+  document.getElementById('loader').classList.add('hide');
+  updateStats();
+  initApp();
+  checkNotif();
+  if(!u._q) toast('Selamat datang, '+u.name+'! 🎬');
+}
+
+function refreshUI(){
+  if(!U)return;
+  const ini=U.name[0].toUpperCase();
+  const av=U.avatar||'';
+  setAv(document.getElementById('navAv'),av,ini);
+  setAv(document.getElementById('prAv'),av,ini);
+  setAv(document.getElementById('komenAv'),av,ini);
+  document.getElementById('prNm').childNodes[0].textContent=U.name+' ';
+  document.getElementById('prEm').textContent=U.guest?'Akaun Tetamu':U.email;
+  document.getElementById('guestBox').style.display=U.guest?'block':'none';
+  document.getElementById('adminBtn').style.display=U.role==='owner'?'flex':'none';
+  // Role badge
+  const badge=document.getElementById('prBadge');
+  const role=document.getElementById('prRole');
+  const roleMap={owner:'OWNER 👑',vvip:'VVIP 💎',vip:'VIP ⭐',premium:'PREMIUM 🔵',user:'Member',guest:'Tetamu'};
+  const colorMap={owner:'var(--grad)',vvip:'linear-gradient(135deg,var(--purple),var(--pink))',vip:'linear-gradient(135deg,var(--gold),#f59e0b)',premium:'linear-gradient(135deg,var(--cyan),var(--blue))',user:'var(--surf)',guest:'var(--surf)'};
+  role.textContent=roleMap[U.role]||'Member';
+  role.style.background=colorMap[U.role]||'var(--surf)';
+  if(U.role==='owner')badge.innerHTML='<span class="badge-owner">OWNER</span>';
+  else if(U.role==='vvip')badge.innerHTML='<span class="badge-vvip">VVIP</span>';
+  else if(U.role==='vip')badge.innerHTML='<span class="badge-vip">VIP</span>';
+  else if(U.role==='premium')badge.innerHTML='<span class="badge-premium">PREMIUM</span>';
+  else badge.innerHTML='';
+  loadGifts();
+}
+
+function setAv(el,av,ini){
+  if(!el)return;
+  if(av&&(av.startsWith('data:')||av.startsWith('http'))){el.innerHTML=`<img src="${av}" alt="">`;}
+  else if(av&&av.length<=4){el.innerHTML='';el.textContent=av;el.style.fontSize='15px';}
+  else{el.innerHTML='';el.textContent=ini;el.style.fontSize='';}
+}
+
+async function tryAuto(){
+  const em=localStorage.getItem('wp_se');
+  const spRaw=localStorage.getItem('wp_sp');
+  if(!em||!spRaw)return false;
+  try{
+    const sp=JSON.parse(spRaw);
+    if(Date.now()-sp.t>30*24*60*60*1000){localStorage.removeItem('wp_se');return false;}
+    // Fetch fresh user dari server
+    const user=await srvGet('/api/user/'+encodeURIComponent(em));
+    if(!user||user.error)return false;
+    user._q=true;
+    loginOk(user);
+    return true;
+  }catch(e){return false;}
+}
+
+function doLogout(){
+  localStorage.removeItem('wp_se');localStorage.removeItem('wp_sp');
+  if(socket)socket.disconnect();
+  U=null;liked=new Set();saved=new Set();hist=[];
+  document.getElementById('bnav').style.display='none';
+  ['pgApp','pgLib','pgProf','pgPlayer','pgTiktok','pgChat'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById('pgAuth').classList.add('on');
+  document.getElementById('liU').value='';document.getElementById('liP').value='';
+  aTab('li');toast('Berjaya log keluar.');
+}
+
+function showAuth(tab){
+  ['pgApp','pgLib','pgProf'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById('bnav').style.display='none';
+  document.getElementById('pgAuth').classList.add('on');
+  aTab(tab);
+}
+function setErr(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';}
+
+// ════════════════════
+// PAGE NAV
+// ════════════════════
+function goPage(p){
+  if(!U)return;
+  ['pgApp','pgLib','pgProf'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  const ids={app:'pgApp',lib:'pgLib',prof:'pgProf'};
+  if(ids[p])document.getElementById(ids[p]).classList.add('on');
+  ['bApp','bLib','bProf'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  const bm={app:'bApp',lib:'bLib',prof:'bProf'};
+  if(bm[p])document.getElementById(bm[p]).classList.add('on');
+  window.scrollTo(0,0);
+  if(p==='prof'){refreshUI();updateStats();}
+  if(p==='lib')renderLib();
+}
+
+// ════════════════════
+// INIT
+// ════════════════════
+async function initApp(){
+  buildGenres();showSkel();
+  const[trend,pop,anime,tv,asia,top]=await Promise.all([
+    tmdb('/trending/all/week'),tmdb('/movie/popular'),
+    tmdb('/discover/tv','&with_genres=16&sort_by=popularity.desc'),
+    tmdb('/tv/popular'),
+    tmdb('/discover/movie','&with_original_language=ms|zh|ko|ja|th&sort_by=popularity.desc'),
+    tmdb('/movie/top_rated'),
+  ]);
+  heroFs=(trend?.results||[]).filter(f=>f.backdrop_path).slice(0,6);
+  buildHero();
+  buildRow('rTrend',trend?.results||[]);
+  buildRow('rPop',pop?.results||[]);
+  buildRow('rAnime',anime?.results||[],true);
+  buildRow('rTV',tv?.results||[],true);
+  buildRow('rAsia',asia?.results||[]);
+  buildRow('rTop',top?.results||[]);
+  // Load all users for chat
+  const users=await srvGet('/api/users');
+  if(users)allUsers=users.filter(u=>!u.guest&&u.email!==U?.email);
+}
+
+// ════════════════════
+// HERO
+// ════════════════════
+function buildHero(){
+  const dots=document.getElementById('hDots');dots.innerHTML='';
+  heroFs.forEach((_,i)=>{const d=document.createElement('div');d.className='hdot'+(i===0?' on':'');d.onclick=()=>setHero(i);dots.appendChild(d);});
+  setHero(0);if(heroT)clearInterval(heroT);heroT=setInterval(()=>setHero((heroI+1)%heroFs.length),6000);
+}
+function setHero(i){
+  heroI=i;const f=heroFs[i];if(!f)return;
+  document.getElementById('hBg').style.backgroundImage=`url(${I}/w1280${f.backdrop_path})`;
+  document.getElementById('hTitle').textContent=(f.title||f.name||'').toUpperCase();
+  document.getElementById('hRat').textContent='⭐'+(f.vote_average?.toFixed(1)||'--');
+  document.getElementById('hYr').textContent=(f.release_date||f.first_air_date||'').split('-')[0]||'';
+  document.getElementById('hTp').textContent=f.media_type==='tv'?'Siri TV':'Filem';
+  document.getElementById('hDesc').textContent=f.overview||'';
+  document.getElementById('hTags').innerHTML=(f.genre_ids||[]).slice(0,3).map(g=>`<span class="htag">${GN[g]||''}</span>`).join('');
+  document.querySelectorAll('.hdot').forEach((d,j)=>d.classList.toggle('on',j===i));
+  document.getElementById('hPlay').onclick=()=>openModal(f);
+  document.getElementById('hInfo').onclick=()=>openModal(f);
+  document.getElementById('hLike').textContent=liked.has(f.id)?'❤️':'♡';
+  document.getElementById('hLike').onclick=()=>{togLikeId(f.id);document.getElementById('hLike').textContent=liked.has(f.id)?'❤️':'♡';toast(liked.has(f.id)?'❤️ Disukai!':'Batal suka');};
+}
+
+// ════════════════════
+// GENRES
+// ════════════════════
+function buildGenres(){
+  const gs=['Semua','Aksi','Drama','Seram','Komedi','Romantis','Sci-Fi','Animasi','Thriller'];
+  document.getElementById('gRow').innerHTML=gs.map((g,i)=>`<button class="gchip${i===0?' on':''}" onclick="filterG(this,'${g}')">${g}</button>`).join('');
+}
+async function filterG(el,g){
+  document.querySelectorAll('.gchip').forEach(c=>c.classList.remove('on'));el.classList.add('on');
+  if(g==='Semua'){const t=await tmdb('/trending/all/week');buildRow('rTrend',t?.results||[]);return;}
+  const gid=Object.entries(GN).find(([k,v])=>v===g)?.[0];if(!gid)return;
+  showSkel('rTrend');const data=await tmdb('/discover/movie',`&with_genres=${gid}&sort_by=popularity.desc`);buildRow('rTrend',data?.results||[]);
+}
+
+// ════════════════════
+// SKELETON & CARDS
+// ════════════════════
+function showSkel(id){
+  const ids=id?[id]:['rTrend','rPop','rAnime','rTV','rAsia','rTop'];
+  ids.forEach(rid=>{const r=document.getElementById(rid);if(r)r.innerHTML=Array(8).fill(`<div class="mc"><div class="skel" style="width:120px;aspect-ratio:2/3;border-radius:10px"></div><div class="skel" style="height:8px;margin-top:6px;border-radius:3px;width:75%"></div></div>`).join('');});
+}
+function buildRow(rid,films,tv=false){
+  const row=document.getElementById(rid);if(!row)return;
+  if(!films.length){row.innerHTML='<div style="color:var(--txt3);padding:16px;font-size:11px">Tiada data</div>';return;}
+  row.innerHTML='';films.slice(0,20).forEach(f=>row.appendChild(makeCard(f,tv)));
+}
+function makeCard(f,tv=false){
+  const el=document.createElement('div');el.className='mc';
+  const img=f.poster_path?`<img src="${I}/w342${f.poster_path}" alt="" loading="lazy">`:'<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:32px">🎬</div>';
+  const isNew=f.release_date&&new Date(f.release_date)>new Date(Date.now()-90*24*60*60*1000);
+  el.innerHTML=`<div class="mc-thumb">${img}${isNew?'<div class="mc-new">BARU</div>':''}<div class="mc-ov"><div class="mc-play">▶</div></div></div><div class="mc-info"><div class="mc-title">${f.title||f.name||'--'}</div><div class="mc-sub">${(f.release_date||f.first_air_date||'').split('-')[0]||''} · ${tv?'Siri':'Filem'} · ⭐${f.vote_average?.toFixed(1)||'--'}</div></div>`;
+  el.onclick=()=>openModal(f,tv);return el;
+}
+
+// ════════════════════
+// MODAL
+// ════════════════════
+async function openModal(f,tv=false){
+  if(!f)return;
+  curFilm={...f,tv};addHist(f,tv);
+  document.getElementById('mBg').style.backgroundImage=f.backdrop_path?`url(${I}/w780${f.backdrop_path})`:'none';
+  document.getElementById('mTitle').textContent=(f.title||f.name||'Tidak diketahui').toUpperCase();
+  document.getElementById('mDesc').textContent=f.overview||'Tiada sinopsis.';
+  const yr=(f.release_date||f.first_air_date||'').split('-')[0];
+  document.getElementById('mMeta').innerHTML=`<span class="bdg bdg-p">⭐${f.vote_average?.toFixed(1)||'--'}</span><span style="color:var(--txt3);font-size:11px">${yr}</span><span style="color:var(--txt3);font-size:11px">${tv?'Siri TV':'Filem'}</span>${(f.genre_ids||[]).slice(0,3).map(g=>`<span class="htag">${GN[g]||''}</span>`).join('')}`;
+  document.getElementById('mLk').classList.toggle('on',liked.has(f.id));
+  document.getElementById('mLk').innerHTML=`${liked.has(f.id)?'❤️':'♡'} <span id="mLkN">${(f.vote_count||0)+(liked.has(f.id)?1:0)}</span>`;
+  document.getElementById('mSv').classList.toggle('on',saved.has(f.id));
+  document.getElementById('mSv').textContent=saved.has(f.id)?'🔖 Tersimpan':'🔖 Simpan';
+  document.getElementById('mCast').innerHTML='<div style="color:var(--txt3);font-size:10px;padding:4px">Memuatkan...</div>';
+  loadKomen(f.id);
+  document.getElementById('mbg').classList.add('on');
+  document.body.style.overflow='hidden';
+  const type=tv?'tv':'movie';
+  const credits=await tmdb(`/${type}/${f.id}/credits`);
+  if(credits?.cast){
+    document.getElementById('mCast').innerHTML=credits.cast.slice(0,10).map(c=>`<div style="flex:0 0 auto;text-align:center;width:52px"><div style="width:46px;height:46px;border-radius:50%;overflow:hidden;margin:0 auto 4px;border:2px solid var(--bdr2);background:var(--surf)">${c.profile_path?`<img src="${I}/w185${c.profile_path}" alt="" loading="lazy" style="width:100%;height:100%">`:''}</div><div style="font-size:9px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.name}</div></div>`).join('');
+  }
+}
+function closeModal(){document.getElementById('mbg').classList.remove('on');document.body.style.overflow='';}
+
+// ════════════════════
+// KOMEN (dari server)
+// ════════════════════
+async function loadKomen(filmId){
+  const list=await srvGet('/api/comments/'+filmId)||[];
+  document.getElementById('komenCount').textContent=list.length;
+  const div=document.getElementById('komenList');
+  if(!list.length){div.innerHTML='<div class="komen-empty">Belum ada komen. Jadi yang pertama!</div>';return;}
+  div.innerHTML='';list.forEach(k=>appendKomen(k));
+}
+
+function appendKomen(k){
+  const div=document.getElementById('komenList');
+  if(!div)return;
+  // Remove empty state
+  const empty=div.querySelector('.komen-empty');
+  if(empty)empty.remove();
+  const cnt=document.getElementById('komenCount');
+  if(cnt)cnt.textContent=parseInt(cnt.textContent||0)+1;
+  const el=document.createElement('div');
+  el.className='ki';
+  const av=k.avatar||k.user[0];
+  const roleBadge=k.role==='owner'?'<span class="badge-owner">OWNER</span>':k.role==='vvip'?'<span class="badge-vvip">VVIP</span>':k.role==='vip'?'<span class="badge-vip">VIP</span>':k.role==='premium'?'<span class="badge-premium">PRE</span>':'';
+  el.innerHTML=`
+    <div class="ki-av">${av.startsWith('data:')||av.startsWith('http')?`<img src="${av}" alt="">`:av}</div>
+    <div class="ki-body">
+      <div class="ki-hd"><span class="ki-user">${k.user}</span>${roleBadge}<span class="ki-time">${fmtTime(k.time)}</span></div>
+      <div class="ki-text">${k.text}</div>
+      ${U&&(k.user===U.name||U.role==='owner')?`<button class="ki-del" onclick="delKomen('${curFilm?.id}','${k.id}',this)">🗑 Padam</button>`:''}
+    </div>`;
+  div.appendChild(el);
+  div.scrollTop=div.scrollHeight;
+}
+
+async function sendKomen(){
+  if(!curFilm)return;
+  if(U.guest){toast('Daftar akaun untuk komen!');return;}
+  const input=document.getElementById('komenInput');
+  const text=input.value.trim();if(!text)return;
+  const res=await srvPost('/api/comments/'+curFilm.id,{user:U.name,avatar:U.avatar||U.name[0],role:U.role,text});
+  if(res?.ok){input.value='';input.style.height='auto';toast('💬 Komen dihantar!');}
+}
+
+async function delKomen(filmId,komenId,btn){
+  await srvDel('/api/comments/'+filmId+'/'+komenId,{});
+  btn?.closest('.ki')?.remove();
+  const cnt=document.getElementById('komenCount');
+  if(cnt)cnt.textContent=Math.max(0,parseInt(cnt.textContent||0)-1);
+}
+
+// ════════════════════
+// WATCH ROOM
+// ════════════════════
+async function openRoom(){
+  if(!curFilm)return;
+  if(U.guest){toast('Daftar untuk Watch Party!');return;}
+  // Check existing rooms for this film
+  const rooms=await srvGet('/api/rooms/film/'+curFilm.id)||[];
+  if(rooms.length>0){
+    // Join existing room
+    const room=rooms[0];
+    currentRoomId=room.id;
+    socket?.emit('join_room',{roomId:room.id,user:U.name,avatar:U.avatar||U.name[0]});
+    currentRoom=room;
+    renderRoom();
+  } else {
+    // Create new room
+    const res=await srvPost('/api/rooms/create',{film:curFilm,host:U.name,hostAvatar:U.avatar||U.name[0]});
+    if(res?.ok){
+      currentRoomId=res.roomId;currentRoom=res.room;
+      socket?.emit('join_room',{roomId:res.roomId,user:U.name,avatar:U.avatar||U.name[0]});
+      renderRoom();
+    }
+  }
+  document.getElementById('roomFilmName').textContent=curFilm.title||curFilm.name||'';
+  closeModal();
+  document.getElementById('roomOv').classList.add('on');
+}
+
+function renderRoom(){
+  if(!currentRoom)return;
+  const mDiv=document.getElementById('roomMembers');
+  mDiv.innerHTML=(currentRoom.members||[]).map(m=>`
+    <div class="room-member">
+      <div class="room-av">${m.avatar||m.name[0]}</div>
+      <span style="font-size:13px;font-weight:500">${m.name}</span>
+      ${m.name===currentRoom.host?'<span style="font-size:9px;color:var(--cyan);margin-left:4px">HOST</span>':''}
+    </div>`).join('');
+}
+
+function appendRoomChat(msg){
+  const div=document.getElementById('roomChat');
+  if(!div)return;
+  const el=document.createElement('div');
+  el.className='room-msg';
+  el.innerHTML=`<span class="room-msg-user">${msg.user}:</span>${msg.text}`;
+  div.appendChild(el);
+  div.scrollTop=div.scrollHeight;
+}
+
+function sendRoomChat(){
+  const input=document.getElementById('roomInput');
+  const text=input.value.trim();if(!text||!currentRoomId)return;
+  socket?.emit('room_chat',{roomId:currentRoomId,user:U.name,avatar:U.avatar||U.name[0],text});
+  input.value='';
+}
+
+function startRoomWatch(){
+  document.getElementById('roomOv').classList.remove('on');
+  openPlayer();
+}
+
+function leaveRoom(){
+  if(currentRoomId) socket?.emit('leave_room',{roomId:currentRoomId,user:U.name});
+  currentRoom=null;currentRoomId=null;
+  document.getElementById('roomOv').classList.remove('on');
+}
+
+// ════════════════════
+// GIFT SYSTEM
+// ════════════════════
+function openGift(){
+  if(!curFilm)return;
+  if(U.guest){toast('Daftar untuk hantar hadiah!');return;}
+  selectedGift=null;
+  const isOwner=U.role==='owner';
+  document.getElementById('giftTo').textContent='kepada semua penonton '+((curFilm.title||curFilm.name)||'');
+  document.getElementById('giftGrid').innerHTML=GIFTS.map(g=>`
+    <div class="gift-item" id="gi_${g.id}" onclick="selGift('${g.id}')">
+      <div class="gift-emoji">${g.e}</div>
+      <div class="gift-nm">${g.n}</div>
+    </div>`).join('');
+  document.getElementById('giftOv').classList.add('on');
+}
+function selGift(id){
+  selectedGift=id;
+  document.querySelectorAll('.gift-item').forEach(el=>el.classList.remove('on'));
+  document.getElementById('gi_'+id)?.classList.add('on');
+}
+async function sendGift(){
+  if(!selectedGift){toast('Pilih hadiah dulu!');return;}
+  const g=GIFTS.find(x=>x.id===selectedGift);
+  await srvPost('/api/gifts/send',{from:U.name,to:U.email,gift:g});
+  closeGift();
+  showGiftNotif(g.e+' '+g.name+' dihantar oleh '+U.name+'!');
+  toast('🎁 Hadiah dihantar!');
+}
+function closeGift(){document.getElementById('giftOv').classList.remove('on');selectedGift=null;}
+function showGiftNotif(msg){
+  const n=document.getElementById('giftNotif');
+  n.textContent=msg;n.classList.add('on');
+  setTimeout(()=>n.classList.remove('on'),3000);
+}
+async function loadGifts(){
+  if(!U||U.guest)return;
+  const gifts=await srvGet('/api/gifts/'+encodeURIComponent(U.email))||[];
+  const div=document.getElementById('giftsRecv');
+  if(!gifts.length){div.innerHTML='';return;}
+  const counts={};
+  gifts.forEach(g=>{counts[g.gift?.id]=(counts[g.gift?.id]||0)+1;});
+  div.innerHTML='<div style="font-size:10px;font-weight:700;color:var(--txt3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Hadiah Diterima</div><div style="display:flex;gap:7px;flex-wrap:wrap">'+
+    Object.entries(counts).map(([id,cnt])=>{
+      const g=GIFTS.find(x=>x.id===id);if(!g)return'';
+      return`<div style="background:var(--surf);border:1px solid var(--bdr);border-radius:8px;padding:7px 10px;display:flex;align-items:center;gap:5px;font-size:13px">${g.e} ${g.n}<span style="font-size:9px;color:var(--txt3);background:var(--card2);padding:2px 5px;border-radius:3px">×${cnt}</span></div>`;
+    }).join('')+'</div>';
+}
+
+// ════════════════════
+// PRIVATE CHAT
+// ════════════════════
+function openUsers(){
+  document.getElementById('usersOv').classList.add('on');
+  renderUsers('');
+}
+function closeUsers(){document.getElementById('usersOv').classList.remove('on');}
+function renderUsers(q=''){
+  const div=document.getElementById('usersList');
+  const filtered=allUsers.filter(u=>!q||u.name.toLowerCase().includes(q.toLowerCase())||u.email.toLowerCase().includes(q.toLowerCase()));
+  if(!filtered.length){div.innerHTML='<div style="color:var(--txt3);font-size:12px;text-align:center;padding:20px">Tiada pengguna.</div>';return;}
+  div.innerHTML=filtered.map(u=>{
+    const av=u.avatar||'';const ini=u.name[0];
+    return`<div class="user-item">
+      <div class="user-item-av">${av.startsWith('data:')||av.startsWith('http')?`<img src="${av}" alt="">`:av||ini}</div>
+      <div class="user-item-info">
+        <div class="user-item-nm">${u.name}${u.role==='owner'?'<span class="badge-owner">OWNER</span>':u.role==='vvip'?'<span class="badge-vvip">VVIP</span>':''}</div>
+        <div class="user-item-em">${u.email}</div>
+      </div>
+      <button class="chat-btn-mini" onclick="openChat(${JSON.stringify(u).replace(/"/g,'&quot;')})">Chat</button>
+    </div>`;
+  }).join('');
+}
+
+async function openChat(user){
+  chatTarget=user;
+  closeUsers();
+  document.getElementById('chatUserNm').textContent=user.name;
+  const av=user.avatar||'';const ini=user.name[0];
+  const avEl=document.getElementById('chatUserAv');
+  if(av.startsWith('data:')||av.startsWith('http'))avEl.innerHTML=`<img src="${av}" alt="">`;
+  else avEl.textContent=av||ini;
+  document.getElementById('chatMsgs').innerHTML='';
+  // Load history
+  const msgs=await srvGet('/api/chat/'+encodeURIComponent(U.email)+'/'+encodeURIComponent(user.email))||[];
+  msgs.forEach(m=>appendChatMsg(m));
+  document.getElementById('pgChat').classList.add('on');
+}
+function closeChat(){document.getElementById('pgChat').classList.remove('on');chatTarget=null;}
+
+function appendChatMsg(msg){
+  const div=document.getElementById('chatMsgs');if(!div)return;
+  const isMine=msg.from===U?.email;
+  const el=document.createElement('div');
+  el.className='chat-msg '+(isMine?'mine':'theirs');
+  el.innerHTML=msg.text+'<div class="chat-msg-time">'+fmtTime(msg.time)+'</div>';
+  div.appendChild(el);
+  div.scrollTop=div.scrollHeight;
+}
+
+async function sendChat(){
+  if(!chatTarget||!U)return;
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();if(!text)return;
+  const res=await srvPost('/api/chat',{from:U.email,to:chatTarget.email,text});
+  if(res?.ok){input.value='';appendChatMsg(res.msg);}
+}
+
+// ════════════════════
+// NOTIFICATIONS
+// ════════════════════
+async function checkNotif(){
+  if(!U||U.guest)return;
+  const notifs=await srvGet('/api/notif/'+encodeURIComponent(U.email))||[];
+  const unread=notifs.filter(n=>!n.read).length;
+  document.getElementById('notifDot').style.display=unread>0?'block':'none';
+}
+async function openNotif(){
+  if(!U||U.guest)return;
+  const notifs=await srvGet('/api/notif/'+encodeURIComponent(U.email))||[];
+  const div=document.getElementById('notifList');
+  if(!notifs.length){div.innerHTML='<div style="color:var(--txt3);font-size:12px;text-align:center;padding:20px">Tiada notifikasi.</div>';return;}
+  div.innerHTML=notifs.map(n=>`
+    <div class="notif-item${n.read?'':' unread'}">
+      <div class="notif-msg">${n.msg}</div>
+      <div class="notif-time">${fmtTime(n.time)}</div>
+    </div>`).join('');
+  document.getElementById('notifOv').classList.add('on');
+  srvPost('/api/notif/read/'+encodeURIComponent(U.email),{});
+  document.getElementById('notifDot').style.display='none';
+}
+function closeNotif(){document.getElementById('notifOv').classList.remove('on');}
+
+// ════════════════════
+// TIKTOK SCROLL
+// ════════════════════
+async function openTiktok(){
+  document.getElementById('pgTiktok').classList.add('on');
+  document.body.style.overflow='hidden';
+  if(!tiktokFilms.length) await loadTiktokFilms();
+  renderTiktok();
+}
+function closeTiktok(){
+  document.getElementById('pgTiktok').classList.remove('on');
+  document.body.style.overflow='';
+}
+async function loadTiktokFilms(){
+  const p=Math.floor(Math.random()*5)+1;
+  const[t1,t2]=await Promise.all([
+    tmdb('/trending/all/week',`&page=${p}`),
+    tmdb('/movie/popular',`&page=${p}`),
+  ]);
+  tiktokFilms=[...(t1?.results||[]),...(t2?.results||[])].filter(f=>f.backdrop_path&&f.poster_path);
+}
+function renderTiktok(){
+  const feed=document.getElementById('tiktokFeed');
+  feed.innerHTML='';
+  tiktokFilms.slice(0,20).forEach(f=>{
+    const isTV=!!f.first_air_date;
+    const item=document.createElement('div');
+    item.className='tiktok-item';
+    item.innerHTML=`
+      <div class="tiktok-bg" style="background-image:url(${I}/w1280${f.backdrop_path})"></div>
+      <div class="tiktok-poster"><img src="${I}/w500${f.poster_path}" alt="" loading="lazy"></div>
+      <div class="tiktok-info">
+        <div class="tiktok-title">${(f.title||f.name||'').toUpperCase()}</div>
+        <div class="tiktok-meta">⭐ ${f.vote_average?.toFixed(1)||'--'} · ${(f.release_date||f.first_air_date||'').split('-')[0]||''} · ${isTV?'Siri TV':'Filem'}</div>
+        <div class="tiktok-desc">${f.overview||''}</div>
+      </div>
+      <div class="tiktok-actions">
+        <div class="tiktok-action-btn" onclick="event.stopPropagation();togLikeId(${f.id});this.querySelector('.tiktok-action-lbl').textContent=liked.has(${f.id})?'❤️':'♡'">
+          <div class="tiktok-action-ic">${liked.has(f.id)?'❤️':'♡'}</div>
+          <div class="tiktok-action-lbl">${liked.has(f.id)?'❤️':'♡'}</div>
+        </div>
+        <div class="tiktok-action-btn" onclick="event.stopPropagation();closeTiktok();openModal(${JSON.stringify(f).replace(/"/g,'&quot;')},${isTV})">
+          <div class="tiktok-action-ic">💬</div>
+          <div class="tiktok-action-lbl">Info</div>
+        </div>
+        <div class="tiktok-action-btn" onclick="event.stopPropagation();togSaveId(${f.id})">
+          <div class="tiktok-action-ic">${saved.has(f.id)?'🔖':'➕'}</div>
+          <div class="tiktok-action-lbl">Simpan</div>
+        </div>
+      </div>
+      <button class="tiktok-watch-btn" onclick="curFilm=${JSON.stringify(f).replace(/"/g,'&quot;').replace(/'/g,"&#39;")};curFilm.tv=${isTV};closeTiktok();openPlayer()">▶ Tonton Sekarang</button>`;
+    feed.appendChild(item);
+  });
+}
+
+// ════════════════════
+// PLAYER
+// ════════════════════
+function openPlayer(){
+  if(!curFilm)return;
+  if(document.getElementById('pgLib').classList.contains('on'))prevPage='lib';
+  else if(document.getElementById('pgProf').classList.contains('on'))prevPage='prof';
+  else prevPage='app';
+  closeModal();
+  document.getElementById('pTitle').textContent=(curFilm.title||curFilm.name||'').toUpperCase();
+  const srcs=getSrcs(curFilm.id,curFilm.tv);
+  document.getElementById('pSrcRow').innerHTML=srcs.map((s,i)=>`<button class="psrc-btn${i===0?' on':''}" onclick="loadSrc(${i})">${s.n}</button>`).join('');
+  loadSrc(0);
+  subLines=[];vidStartTime=null;
+  if(subTimer){clearInterval(subTimer);subTimer=null;}
+  document.getElementById('subOverlay').style.display='none';
+  const _t=curFilm.title||curFilm.name||'';
+  const _y=(curFilm.release_date||curFilm.first_air_date||'').split('-')[0]||'';
+  fetchSubtitle(_t,_y,curFilm.tv);
+  ['pgApp','pgLib','pgProf'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById('pgPlayer').classList.add('on');
+}
+function loadSrc(idx){
+  curSrc=idx;
+  const srcs=getSrcs(curFilm.id,curFilm.tv);
+  const src=srcs[idx];if(!src)return;
+  document.querySelectorAll('.psrc-btn').forEach((b,i)=>b.classList.toggle('on',i===idx));
+  document.getElementById('pError').classList.remove('show');document.getElementById('pError').style.display='none';
+  document.getElementById('pLoad').classList.remove('hide');document.getElementById('pLoad').style.display='flex';
+  document.getElementById('pLoadTxt').textContent='Memuatkan '+src.n+'...';
+  const frame=document.getElementById('pFrame');
+  frame.src='';frame.removeAttribute('sandbox');
+  setTimeout(()=>{frame.src=src.u;setTimeout(()=>{document.getElementById('pLoad').classList.add('hide');document.getElementById('pLoad').style.display='none';},7000);},400);
+}
+function nextSrc(){const srcs=getSrcs(curFilm.id,curFilm.tv);loadSrc((curSrc+1)%srcs.length);}
+function closePlayer(){
+  document.getElementById('pFrame').src='';
+  if(subTimer){clearInterval(subTimer);subTimer=null;}
+  try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+  document.getElementById('pgPlayer').classList.remove('on');
+  if(U){
+    const ids={app:'pgApp',lib:'pgLib',prof:'pgProf'};
+    if(ids[prevPage])document.getElementById(ids[prevPage]).classList.add('on');
+    else document.getElementById('pgApp').classList.add('on');
+    const bm={app:'bApp',lib:'bLib',prof:'bProf'};
+    ['bApp','bLib','bProf'].forEach(id=>document.getElementById(id).classList.remove('on'));
+    if(bm[prevPage])document.getElementById(bm[prevPage]).classList.add('on');
+  }
+}
+function goFS(){
+  const f=document.getElementById('pFrame');
+  if(f.requestFullscreen)f.requestFullscreen();
+  else if(f.webkitRequestFullscreen)f.webkitRequestFullscreen();
+}
+
+// ════════════════════
+// SUBTITLE
+// ════════════════════
+async function fetchSubtitle(title,year,isTV){
+  try{
+    const res=await fetch(`https://waiestream-api.vercel.app/api/subtitle?title=${encodeURIComponent(title)}&year=${year||''}&tv=${isTV?'true':'false'}`);
+    if(res.ok){
+      const data=await res.json();
+      if(data.content){
+        subLines=parseSRT(data.content);
+        if(subLines.length>0){
+          document.getElementById('subOverlay').style.display='block';
+          toast('💬 Subtitle '+data.languageName+' dimuatkan!');
+          vidStartTime=Date.now();startSubTimer();
+        }
+      }
+    }
+  }catch(e){}
+}
+function parseSRT(srt){
+  const lines=[];
+  try{
+    const blocks=srt.trim().split('\n\n');
+    for(const block of blocks){
+      const rows=block.trim().split('\n');if(rows.length<2)continue;
+      const timeRow=rows.find(function(r){return r.indexOf('-->')>-1;});if(!timeRow)continue;
+      const parts=timeRow.split('-->');if(parts.length<2)continue;
+      function toSec(t){const c=t.trim().replace(',','.');const s=c.split(':');if(s.length===3)return parseFloat(s[0])*3600+parseFloat(s[1])*60+parseFloat(s[2]);return 0;}
+      const start=toSec(parts[0]),end=toSec(parts[1]);
+      const ti=rows.indexOf(timeRow);
+      const text=rows.slice(ti+1).join(' ').replace(/<[^>]+>/g,'').trim();
+      if(text)lines.push({start,end,text});
+    }
+  }catch(e){}return lines;
+}
+function startSubTimer(){
+  if(subTimer)clearInterval(subTimer);
+  subTimer=setInterval(()=>{
+    if(!vidStartTime)return;
+    const elapsed=(Date.now()-vidStartTime)/1000;
+    const cur=subLines.find(l=>elapsed>=l.start&&elapsed<=l.end);
+    const el=document.getElementById('subText');
+    if(cur){el.textContent=cur.text;document.getElementById('subOverlay').style.display='block';}
+    else el.textContent='';
+  },250);
+}
+
+// ════════════════════
+// LIKE / SAVE
+// ════════════════════
+function togLike(){
+  if(!curFilm)return;togLikeId(curFilm.id);
+  const on=liked.has(curFilm.id);
+  document.getElementById('mLk').classList.toggle('on',on);
+  const n=parseInt(document.getElementById('mLkN').textContent||0);
+  document.getElementById('mLkN').textContent=on?n+1:Math.max(0,n-1);
+  document.getElementById('mLk').childNodes[0].textContent=on?'❤️ ':'♡ ';
+  toast(on?'❤️ Disukai!':'Batal suka');
+}
+function togLikeId(id){liked.has(id)?liked.delete(id):liked.add(id);saveState();updateStats();}
+function togSave(){
+  if(!curFilm)return;togSaveId(curFilm.id);
+  const on=saved.has(curFilm.id);
+  document.getElementById('mSv').classList.toggle('on',on);
+  document.getElementById('mSv').textContent=on?'🔖 Tersimpan':'🔖 Simpan';
+  toast(on?'🔖 Disimpan!':'Dibuang');
+}
+function togSaveId(id){saved.has(id)?saved.delete(id):saved.add(id);saveState();updateStats();}
+function doShare(){
+  const t=curFilm?.title||curFilm?.name||'Filem';
+  if(navigator.share)navigator.share({title:t,text:`Tengok "${t}" di WaieStream Pro V1!`,url:location.href});
+  else{navigator.clipboard?.writeText(location.href);toast('🔗 Pautan disalin!');}
+}
+
+// ════════════════════
+// HISTORY
+// ════════════════════
+function addHist(f,tv=false){
+  hist=hist.filter(x=>x.id!==f.id);
+  hist.unshift({id:f.id,title:f.title||f.name,poster:f.poster_path,rating:f.vote_average,year:(f.release_date||f.first_air_date||'').split('-')[0],tv,ts:Date.now()});
+  hist=hist.slice(0,60);saveState();
+}
+
+// ════════════════════
+// LIBRARY
+// ════════════════════
+function lTab(t){
+  lMode=t;
+  ['ltH','ltS','ltL'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById('lt'+t.toUpperCase()).classList.add('on');renderLib();
+}
+function renderLib(){
+  const grid=document.getElementById('lGrid');
+  let items=lMode==='h'?hist:lMode==='s'?hist.filter(x=>saved.has(x.id)):hist.filter(x=>liked.has(x.id));
+  if(!items.length){grid.innerHTML='<div class="lempty">Tiada item.<br>🎬</div>';return;}
+  grid.innerHTML=items.map(f=>`
+    <div class="lib-wrap">
+      <button class="lib-del" onclick="delLibItem(${f.id})">✕</button>
+      <div style="cursor:pointer" onclick="fetchOpen(${f.id},${!!f.tv})">
+        <div style="width:100%;aspect-ratio:2/3;border-radius:9px;overflow:hidden;background:var(--card)">${f.poster?`<img src="${I}/w342${f.poster}" alt="" loading="lazy" style="width:100%;height:100%">`:''}</div>
+        <div style="font-size:11px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.title||'--'}</div>
+        <div style="font-size:9px;color:var(--txt3)">${f.year||''} ${f.rating?'· ⭐'+f.rating.toFixed(1):''}</div>
+      </div>
+    </div>`).join('');
+}
+function delLibItem(id){
+  if(lMode==='h')hist=hist.filter(x=>x.id!==id);
+  else if(lMode==='s')saved.delete(id);
+  else liked.delete(id);
+  saveState();renderLib();
+}
+function clearLib(){
+  if(lMode==='h')hist=[];else if(lMode==='s')saved.clear();else liked.clear();
+  saveState();renderLib();toast('🗑 Dipadam!');
+}
+async function fetchOpen(id,tv){const data=await tmdb(`/${tv?'tv':'movie'}/${id}`);if(data)openModal(data,tv);}
+
+// ════════════════════
+// SEARCH
+// ════════════════════
+let sT=null;
+function openSrch(){
+  document.getElementById('sovl').style.display='flex';
+  document.getElementById('sLabel').textContent='Popular sekarang';
+  setTimeout(()=>document.getElementById('sIn').focus(),100);
+  tmdb('/movie/popular').then(p=>renderSrch(p?.results||[]));
+}
+function closeSrch(){document.getElementById('sovl').style.display='none';document.getElementById('sIn').value='';}
+function doSrch(q){
+  clearTimeout(sT);
+  if(!q){document.getElementById('sLabel').textContent='Popular sekarang';tmdb('/movie/popular').then(p=>renderSrch(p?.results||[]));return;}
+  document.getElementById('sLabel').textContent='Hasil: "'+q+'"';
+  document.getElementById('sGrid').innerHTML=Array(6).fill(`<div><div class="skel" style="aspect-ratio:2/3;border-radius:9px"></div></div>`).join('');
+  sT=setTimeout(async()=>{
+    const[mv,tv]=await Promise.all([tmdb('/search/movie',`&query=${encodeURIComponent(q)}`),tmdb('/search/tv',`&query=${encodeURIComponent(q)}`)]);
+    const movies=(mv?.results||[]).map(x=>({...x,media_type:'movie'}));
+    const tvs=(tv?.results||[]).map(x=>({...x,media_type:'tv'}));
+    renderSrch([...movies,...tvs].filter(x=>x.poster_path).sort((a,b)=>(b.popularity||0)-(a.popularity||0)));
+  },400);
+}
+function renderSrch(films){
+  const grid=document.getElementById('sGrid');
+  if(!films.length){grid.innerHTML='<div style="color:var(--txt3);font-size:12px;padding:20px;grid-column:1/-1;text-align:center">Tiada hasil</div>';return;}
+  grid.innerHTML=films.slice(0,24).map(f=>{
+    const isTV=f.media_type==='tv'||!!f.first_air_date;
+    const yr=(f.release_date||f.first_air_date||'').split('-')[0]||'';
+    return`<div style="cursor:pointer" onclick="closeSrch();openModal(${JSON.stringify(f).replace(/"/g,'&quot;')},${isTV})">
+      <div style="width:100%;aspect-ratio:2/3;border-radius:9px;overflow:hidden;background:var(--card);position:relative">
+        ${f.poster_path?`<img src="${I}/w185${f.poster_path}" alt="" loading="lazy" style="width:100%;height:100%">`:''}
+        <div style="position:absolute;top:4px;left:4px;background:${isTV?'rgba(0,212,255,.85)':'rgba(255,77,166,.85)'};color:#000;font-size:8px;font-weight:700;padding:2px 5px;border-radius:3px">${isTV?'TV':'FILEM'}</div>
+      </div>
+      <div style="font-size:11px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.title||f.name||'--'}</div>
+      <div style="font-size:9px;color:var(--txt3)">${yr} · ⭐${f.vote_average?.toFixed(1)||'--'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════
+// MORE ROWS
+// ════════════════════
+async function moreRow(type){
+  const p=Math.floor(Math.random()*5)+1;showSkel('rTrend');
+  let data;
+  if(type==='anime')data=await tmdb('/discover/tv',`&with_genres=16&sort_by=popularity.desc&page=${p}`);
+  else if(type==='trend')data=await tmdb('/trending/all/week',`&page=${p}`);
+  else if(type==='pop')data=await tmdb('/movie/popular',`&page=${p}`);
+  else if(type==='tv')data=await tmdb('/tv/popular',`&page=${p}`);
+  buildRow('rTrend',data?.results||[],type==='tv'||type==='anime');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ════════════════════
+// EDIT PROFILE
+// ════════════════════
+function openEP(){
+  const av=U.avatar||'';
+  setAv(document.getElementById('epAvPrev'),av,U.name[0]);
+  document.getElementById('epName').value=U.name;
+  document.getElementById('epPass').value='';
+  document.getElementById('epPassFg').style.display=U.guest?'none':'block';
+  document.getElementById('epEmojiRow').innerHTML=EMOJIS.map(e=>`<div class="ep-emoji${U.avatar===e?' on':''}" onclick="selEpEmoji('${e}',this)">${e}</div>`).join('');
+  document.getElementById('epOv').classList.add('on');
+}
+function closeEP(){document.getElementById('epOv').classList.remove('on');}
+function selEpEmoji(e,el){
+  document.querySelectorAll('.ep-emoji').forEach(x=>x.classList.remove('on'));el.classList.add('on');
+  const epAv=document.getElementById('epAvPrev');epAv.innerHTML='';epAv.textContent=e;
+  U._tmpAv=e;
+}
+function handleAvUpload(input){
+  const file=input.files[0];if(!file)return;
+  if(file.size>800000){toast('Gambar terlalu besar!');return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    document.getElementById('epAvPrev').innerHTML=`<img src="${e.target.result}" alt="">`;
+    U._tmpAv=e.target.result;
+    document.querySelectorAll('.ep-emoji').forEach(x=>x.classList.remove('on'));
+  };reader.readAsDataURL(file);
+}
+async function saveEP(){
+  const nm=document.getElementById('epName').value.trim();if(!nm){toast('Nama tidak boleh kosong!');return;}
+  const av=U._tmpAv!==undefined?U._tmpAv:(U.avatar||'');
+  const np=document.getElementById('epPass').value;
+  if(!U.guest){
+    await srvPost('/api/update-profile',{email:U.email,name:nm,avatar:av,pass:np||undefined});
+  }
+  U.name=nm;U.avatar=av;delete U._tmpAv;
+  if(!U.guest){
+    localStorage.setItem('wp_se',U.email);
+    localStorage.setItem('wp_sp',JSON.stringify({e:U.email,t:Date.now()}));
+  }
+  refreshUI();closeEP();toast('✅ Profil dikemaskini!');
+}
+
+// ════════════════════
+// STATE
+// ════════════════════
+function saveState(){
+  if(!U||U.guest)return;
+  const k=U.email;
+  localStorage.setItem('wp_lk_'+k,JSON.stringify([...liked]));
+  localStorage.setItem('wp_sv_'+k,JSON.stringify([...saved]));
+  localStorage.setItem('wp_hs_'+k,JSON.stringify(hist));
+}
+function updateStats(){
+  document.getElementById('stW').textContent=hist.length;
+  document.getElementById('stL').textContent=liked.size;
+  document.getElementById('stS').textContent=saved.size;
+}
+function fmtTime(ts){
+  const d=Date.now()-ts;
+  if(d<60000)return'baru sahaja';
+  if(d<3600000)return Math.floor(d/60000)+'m lalu';
+  if(d<86400000)return Math.floor(d/3600000)+'j lalu';
+  return Math.floor(d/86400000)+'h lalu';
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2500);
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();closeSrch();closePlayer();closeGift();closeEP();closeTiktok();closeChat();closeUsers();closeNotif();}
+});
+
+// ════════════════════
+// BOOT
+// ════════════════════
+(async function(){
+  const ok=await tryAuto();
+  if(!ok)setTimeout(()=>document.getElementById('loader').classList.add('hide'),400);
+})();
+</script>
+</body>
+</html>
